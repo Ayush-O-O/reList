@@ -9,12 +9,36 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+
+  <div class="announcement">
+    A better campus marketplace starts with a second chance.
+    <span>Buy less new. Find more value.</span>
+  </div>
+
+  <header class="site-header">
+    <a class="brand" href="#" aria-label="reList home">
+      <span class="brand-mark">r</span>
+      <span>reList<span class="brand-dot">.</span></span>
+    </a>
+
+    <nav class="main-nav" aria-label="Main navigation">
+      <a class="nav-link active" href="#marketplace" data-view="marketplace">Explore</a>
+      <a class="nav-link" href="#how" data-view="how">How it works</a>
+    </nav>
+
+    <div class="header-actions">
+      <button class="icon-button" id="themeToggle" aria-label="Toggle dark mode" title="Toggle theme">◐</button>
+      <button class="icon-button" id="wishlistNav" aria-label="Open wishlist" title="Wishlist">♡ <span class="count" id="wishlistCount">0</span></button>
+      <button class="icon-button" id="cartNav" aria-label="Open cart" title="Cart">Bag <span class="count" id="cartCount">0</span></button>
+      <button class="button button-dark button-small" id="sellTop">＋ Sell an item</button>
+    </div>
+
+    <button class="mobile-menu" id="mobileMenu" aria-label="Toggle navigation">☰</button>
+  </header>
 
 </body>
 </html>
