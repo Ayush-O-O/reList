@@ -2,7 +2,7 @@
   <img
     width="420"
     alt="Silver Geometric R reList Logo"
-    src="https://github.com/user-attachments/assets/0162f018-56ea-487d-b7df-786143c8f3f8"
+    src="https://github.com/user-attachments/assets/ab9b0f45-dd3b-46f2-aad8-a22f6a0e40ba"
   />
 </p>
 
