@@ -12,7 +12,7 @@ reList is a web development mini-project built to make it easier for students to
 - Sort listings by price, name and date.
 - View product details, condition and seller information.
 - Add new products through a listing form.
-- Edit and manage product listings.
+- Form validation when creating listings.
 - Save products to a wishlist.
 - Add products to a shopping bag.
 - Light and dark mode.
@@ -24,17 +24,14 @@ reList is a web development mini-project built to make it easier for students to
 - HTML5
 - CSS3
 - JavaScript (ES6+)
-- Browser LocalStorage
 
 ## Run Locally
 
 1. Clone the repository:
 
 ```bash
-git clone https://github.com/imamulya/relist-marketplace.git
+git clone https://github.com/imamulya/reList-mini-project.git
 ```
 
 2. Open the downloaded folder.
 3. Open `index.html` in your browser.
-
-No additional installations or setup required.
