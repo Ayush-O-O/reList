@@ -6,7 +6,7 @@
 
 ---
 
-reList is a web development mini-project built to make it easier for students to find affordable second-hand items and sell things they no longer use.
+reList is a mini-project built to make it easier for students to find affordable second-hand items and sell things they no longer use.
 
 From books and electronics to clothing and everyday essentials, the idea is to give useful items a second life instead of letting them go to waste.
 
