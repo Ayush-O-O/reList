@@ -1,6 +1,12 @@
-# reList.
+<p align="left">
+  <img
+    width="420"
+    alt="Silver Geometric R reList Logo"
+    src="https://github.com/user-attachments/assets/0162f018-56ea-487d-b7df-786143c8f3f8"
+  />
+</p>
 
-<p align="center">
+<p align="left">
   <strong>A student marketplace to buy and sell pre-loved items.</strong>
 </p>
 
