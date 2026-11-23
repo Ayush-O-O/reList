@@ -1,8 +1,14 @@
 # reList.
 
-A student marketplace to buy and sell pre-loved items.
+<p align="center">
+  <strong>A student marketplace to buy and sell pre-loved items.</strong>
+</p>
 
-reList is a web development mini-project built to make it easier for students to find affordable second-hand items and sell things they no longer use. From books and electronics to clothing and everyday essentials, the idea is to give useful items a second life instead of letting them go to waste.
+---
+
+reList is a web development mini-project built to make it easier for students to find affordable second-hand items and sell things they no longer use.
+
+From books and electronics to clothing and everyday essentials, the idea is to give useful items a second life instead of letting them go to waste.
 
 ## Features
 
@@ -21,17 +27,22 @@ reList is a web development mini-project built to make it easier for students to
 
 ## Built With
 
-- HTML5
-- CSS3
-- JavaScript (ES6+)
+| Technology | Usage |
+|---|---|
+| HTML5 | Structure |
+| CSS3 | Styling |
+| JavaScript (ES6+) | Functionality |
 
 ## Run Locally
 
-1. Clone the repository:
+**1. Clone the repository**
 
 ```bash
 git clone https://github.com/imamulya/reList-mini-project.git
 ```
 
-2. Open the downloaded folder.
-3. Open `index.html` in your browser.
+**2. Open the downloaded folder.**
+
+**3. Open `index.html` in your browser.**
+
+---
