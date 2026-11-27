@@ -16,6 +16,7 @@ reList is a mini-project built to make it easier for students to find affordable
 
 From books and electronics to clothing and everyday essentials, the idea is to give useful items a second life instead of letting them go to waste.
 
+
 ## Features
 
 - Browse available products.
@@ -29,7 +30,7 @@ From books and electronics to clothing and everyday essentials, the idea is to g
 - Add products to a shopping bag.
 - Light and dark mode.
 - Responsive layout for mobile and desktop.
-- LocalStorage to save listings and preferences in the browser.
+- LocalStorage to save listings and preferences in the browser..
 
 ## Built With
 
