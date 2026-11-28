@@ -1,5 +1,4 @@
 
-
 <!DOCTYPE html>
 <html lang="en">
 
@@ -163,6 +162,31 @@
                         <option value="Used">Used</option>
 
                     </select>
+
+
+                    <!-- PRODUCT IMAGE UPLOAD -->
+
+                    <label for="productImage">
+                        Product Picture
+                    </label>
+
+                    <input
+                        type="file"
+                        id="productImage"
+                        accept="image/*"
+                    >
+
+
+                    <!-- IMAGE PREVIEW -->
+
+                    <div id="imagePreview" class="image-preview" hidden>
+
+                        <img
+                            id="imagePreviewImg"
+                            alt="Product Preview"
+                        >
+
+                    </div>
 
 
                     <button type="submit" class="auth-submit">
