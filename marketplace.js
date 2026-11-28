@@ -34,6 +34,12 @@ const addProductForm = document.getElementById("addProductForm");
 const showAddFormBtn = document.getElementById("showAddFormBtn");
 const productMessage = document.getElementById("productMessage");
 
+// Product picture upload elements
+const productImageInput = document.getElementById("productImage");
+const imagePreview = document.getElementById("imagePreview");
+const imagePreviewImg = document.getElementById("imagePreviewImg");
+let previewUrl = null;
+
 const mySpaceBtn = document.getElementById("mySpaceBtn");
 const backToMarketBtn = document.getElementById("backToMarketBtn");
 const marketBrowse = document.getElementById("marketBrowse");
@@ -65,34 +71,63 @@ function displayProducts(productList) {
         const photo = document.createElement("div");
         photo.className = "product-photo";
 
-        const photoLabel = document.createElement("span");
-        photoLabel.textContent = "PHOTO COMING SOON";
+        // Show uploaded picture or placeholder
 
-        photo.appendChild(photoLabel);
+        if (product.imageData) {
+
+            const photoImage = document.createElement("img");
+
+            photoImage.src = product.imageData;
+            photoImage.alt = product.name || "Product image";
+            photoImage.loading = "lazy";
+
+            photoImage.onerror = function() {
+
+                photo.innerHTML = "";
+
+                const fallback = document.createElement("span");
+                fallback.textContent = "IMAGE UNAVAILABLE";
+
+                photo.appendChild(fallback);
+
+            };
+
+            photo.appendChild(photoImage);
+
+        } else {
+
+            const photoLabel = document.createElement("span");
+            photoLabel.textContent = "PHOTO COMING SOON";
+
+            photo.appendChild(photoLabel);
+
+        }
+
 
         const details = document.createElement("div");
         details.className = "product-details";
 
         const category = document.createElement("p");
         category.className = "product-category";
-        category.textContent = product.category;
+        category.textContent = product.category || "";
 
         const name = document.createElement("h3");
-        name.textContent = product.name;
+        name.textContent = product.name || "";
 
         const condition = document.createElement("p");
         condition.className = "product-condition";
-        condition.textContent = product.condition;
+        condition.textContent = product.condition || "";
 
         const bottom = document.createElement("div");
         bottom.className = "product-bottom";
 
         const price = document.createElement("h4");
+
         price.textContent =
             "₹" + Number(product.price).toLocaleString("en-IN");
 
         const seller = document.createElement("span");
-        seller.textContent = product.seller;
+        seller.textContent = product.seller || "";
 
         bottom.appendChild(price);
         bottom.appendChild(seller);
@@ -113,19 +148,26 @@ function displayProducts(productList) {
             const actions = document.createElement("div");
             actions.className = "product-actions";
 
-            if (product.status === "Sold" ||
-                product.status === "Exchanged") {
+            if (
+                product.status === "Sold" ||
+                product.status === "Exchanged"
+            ) {
 
                 const status = document.createElement("span");
                 status.textContent = product.status.toUpperCase();
+
                 actions.appendChild(status);
 
             }
 
-            else if (product.sellerId === auth.currentUser.uid) {
+            else if (
+                auth.currentUser &&
+                product.sellerId === auth.currentUser.uid
+            ) {
 
                 const ownLabel = document.createElement("span");
                 ownLabel.textContent = "YOUR LISTING";
+
                 actions.appendChild(ownLabel);
 
             }
@@ -219,17 +261,22 @@ function loadProducts() {
 
 function filterProducts() {
 
-    const searchText = searchInput.value.toLowerCase();
+    const searchText = searchInput
+        ? searchInput.value.toLowerCase()
+        : "";
 
     const filteredProducts = products.filter(function(product) {
+
+        const productName = String(product.name || "").toLowerCase();
+        const productCategory = String(product.category || "").toLowerCase();
 
         const matchesCategory =
             selectedCategory === "All" ||
             product.category === selectedCategory;
 
         const matchesSearch =
-            product.name.toLowerCase().includes(searchText) ||
-            product.category.toLowerCase().includes(searchText);
+            productName.includes(searchText) ||
+            productCategory.includes(searchText);
 
         return matchesCategory && matchesSearch;
 
@@ -258,7 +305,10 @@ categoryButtons.forEach(function(button) {
 
 });
 
-searchInput.addEventListener("input", filterProducts);
+
+if (searchInput) {
+    searchInput.addEventListener("input", filterProducts);
+}
 
 
 // ======================================
@@ -280,21 +330,231 @@ if (showAddFormBtn && addProductForm) {
 }
 
 
-addProductForm.addEventListener("submit", function(event) {
+// ======================================
+// COMPRESS PRODUCT IMAGE
+// ======================================
+
+// Compresses the image before saving it in Firestore.
+// This helps keep the document below Firestore's 1 MiB limit.
+
+function compressImage(file) {
+
+    return new Promise(function(resolve, reject) {
+
+        const reader = new FileReader();
+
+        reader.onerror = function() {
+            reject(new Error("Could not read the selected image."));
+        };
+
+        reader.onload = function() {
+
+            const image = new Image();
+
+            image.onerror = function() {
+                reject(new Error("The selected file is not a valid image."));
+            };
+
+            image.onload = function() {
+
+                const maxDimension = 900;
+
+                const scale = Math.min(
+                    1,
+                    maxDimension / Math.max(image.width, image.height)
+                );
+
+                let width = Math.max(1, Math.round(image.width * scale));
+                let height = Math.max(1, Math.round(image.height * scale));
+
+                let quality = 0.75;
+                let dataUrl = "";
+                let attempts = 0;
+
+                const canvas = document.createElement("canvas");
+                const context = canvas.getContext("2d");
+
+                if (!context) {
+
+                    reject(
+                        new Error(
+                            "Image compression is not supported by this browser."
+                        )
+                    );
+
+                    return;
+
+                }
+
+
+                // Reduce image quality and dimensions until
+                // the image is small enough.
+
+                do {
+
+                    canvas.width = width;
+                    canvas.height = height;
+
+                    context.fillStyle = "#ffffff";
+                    context.fillRect(0, 0, width, height);
+
+                    context.drawImage(
+                        image,
+                        0,
+                        0,
+                        width,
+                        height
+                    );
+
+                    dataUrl = canvas.toDataURL("image/jpeg", quality);
+
+                    if (dataUrl.length <= 240000) {
+                        break;
+                    }
+
+                    if (quality > 0.4) {
+
+                        quality -= 0.1;
+
+                    } else {
+
+                        width = Math.max(1, Math.round(width * 0.8));
+                        height = Math.max(1, Math.round(height * 0.8));
+
+                        quality = 0.7;
+
+                    }
+
+                    attempts++;
+
+                } while (attempts < 12);
+
+
+                if (!dataUrl || dataUrl.length > 240000) {
+
+                    reject(
+                        new Error(
+                            "This image is too large. Please choose a smaller image."
+                        )
+                    );
+
+                    return;
+
+                }
+
+                resolve(dataUrl);
+
+            };
+
+            image.src = reader.result;
+
+        };
+
+        reader.readAsDataURL(file);
+
+    });
+
+}
+
+
+// ======================================
+// PRODUCT IMAGE PREVIEW
+// ======================================
+
+if (productImageInput) {
+
+    productImageInput.addEventListener("change", function() {
+
+        const file = productImageInput.files[0];
+
+        if (previewUrl) {
+
+            URL.revokeObjectURL(previewUrl);
+            previewUrl = null;
+
+        }
+
+        if (!file) {
+
+            if (imagePreview) {
+                imagePreview.hidden = true;
+            }
+
+            return;
+
+        }
+
+
+        if (!file.type.startsWith("image/")) {
+
+            alert("Please choose an image file.");
+
+            productImageInput.value = "";
+
+            if (imagePreview) {
+                imagePreview.hidden = true;
+            }
+
+            return;
+
+        }
+
+
+        if (file.size > 5 * 1024 * 1024) {
+
+            alert("Please choose an image smaller than 5 MB.");
+
+            productImageInput.value = "";
+
+            if (imagePreview) {
+                imagePreview.hidden = true;
+            }
+
+            return;
+
+        }
+
+
+        if (imagePreview && imagePreviewImg) {
+
+            previewUrl = URL.createObjectURL(file);
+
+            imagePreviewImg.src = previewUrl;
+
+            imagePreview.hidden = false;
+
+        }
+
+    });
+
+}
+
+
+// ======================================
+// PUBLISH PRODUCT
+// ======================================
+
+addProductForm.addEventListener("submit", async function(event) {
 
     event.preventDefault();
 
     if (!addProductForm.checkValidity()) {
+
         addProductForm.reportValidity();
         return;
+
     }
+
 
     const user = auth.currentUser;
 
     if (!user) {
+
         window.location.replace("login.html");
         return;
+
     }
+
 
     const productData = {
 
@@ -314,54 +574,159 @@ addProductForm.addEventListener("submit", function(event) {
 
         status: "Available",
 
-        createdAt: serverTimestamp()
+        createdAt: serverTimestamp(),
+
+        imageData: ""
 
     };
 
-    if (!productData.name ||
+
+    if (
+        !productData.name ||
         !productData.description ||
         !Number.isFinite(productData.price) ||
-        productData.price <= 0) {
+        productData.price <= 0
+    ) {
 
         productMessage.textContent = "Please enter valid details.";
         productMessage.className = "form-message error";
+
         return;
 
     }
 
-    addDoc(collection(db, "products"), productData)
 
-        .then(function(documentReference) {
+    const selectedImage = productImageInput && productImageInput.files
+        ? productImageInput.files[0]
+        : null;
 
-            products.unshift({
-                id: documentReference.id,
-                ...productData
-            });
 
-            filterProducts();
+    if (selectedImage) {
 
-            addProductForm.reset();
-            addProductForm.hidden = true;
+        if (!selectedImage.type.startsWith("image/")) {
+
+            productMessage.textContent = "Please choose a valid image.";
+            productMessage.className = "form-message error";
+
+            return;
+
+        }
+
+
+        if (selectedImage.size > 5 * 1024 * 1024) {
+
+            productMessage.textContent = "Image must be smaller than 5 MB.";
+            productMessage.className = "form-message error";
+
+            return;
+
+        }
+
+    }
+
+
+    const submitButton = addProductForm.querySelector(
+        'button[type="submit"]'
+    );
+
+
+    if (submitButton) {
+
+        submitButton.disabled = true;
+        submitButton.textContent = "Publishing...";
+
+    }
+
+
+    try {
+
+        // Compress the image before uploading it.
+
+        if (selectedImage) {
+
+            productData.imageData = await compressImage(selectedImage);
+
+        }
+
+
+        // Save product details and image in Firestore.
+
+        const documentReference = await addDoc(
+            collection(db, "products"),
+            productData
+        );
+
+
+        products.unshift({
+
+            id: documentReference.id,
+            ...productData
+
+        });
+
+
+        filterProducts();
+
+
+        // Reset the form after successful listing.
+
+        addProductForm.reset();
+
+        addProductForm.hidden = true;
+
+
+        if (showAddFormBtn) {
 
             showAddFormBtn.textContent = "+ List an Item";
 
-            productMessage.textContent =
-                "Product listed successfully!";
+        }
 
-            productMessage.className = "form-message success";
 
-        })
+        if (previewUrl) {
 
-        .catch(function(error) {
+            URL.revokeObjectURL(previewUrl);
+            previewUrl = null;
 
-            console.log(error);
+        }
 
-            productMessage.textContent =
-                "Unable to list product.";
 
-            productMessage.className = "form-message error";
+        if (imagePreview) {
+            imagePreview.hidden = true;
+        }
 
-        });
+        if (imagePreviewImg) {
+            imagePreviewImg.removeAttribute("src");
+        }
+
+
+        productMessage.textContent = "Product listed successfully!";
+        productMessage.className = "form-message success";
+
+    }
+
+    catch (error) {
+
+        console.log("Product listing error:", error);
+
+        productMessage.textContent =
+            error.message && error.message.includes("image")
+                ? error.message
+                : "Unable to list product. Please try again.";
+
+        productMessage.className = "form-message error";
+
+    }
+
+    finally {
+
+        if (submitButton) {
+
+            submitButton.disabled = false;
+            submitButton.textContent = "Publish Listing";
+
+        }
+
+    }
 
 });
 
@@ -376,21 +741,29 @@ function buyProduct(product) {
 
     if (!user) return;
 
+
     if (product.sellerId === user.uid) {
+
         alert("You cannot buy your own product!");
         return;
+
     }
 
+
     if (product.status !== "Available") {
+
         alert("This product is no longer available.");
         return;
+
     }
+
 
     const confirmation = confirm(
         "Do you want to buy " + product.name + "?"
     );
 
     if (!confirmation) return;
+
 
     updateDoc(doc(db, "products", product.id), {
 
@@ -414,6 +787,7 @@ function buyProduct(product) {
     .catch(function(error) {
 
         console.log(error);
+
         alert("Purchase failed. Please try again.");
 
     });
@@ -433,15 +807,20 @@ function makeOffer(product) {
         return;
     }
 
+
     const amount = Number(prompt(
         "Listed price: ₹" + product.price +
         "\nEnter your offer:"
     ));
 
+
     if (!Number.isFinite(amount) || amount <= 0) {
+
         alert("Please enter a valid offer.");
         return;
+
     }
+
 
     const offerData = {
 
@@ -461,15 +840,21 @@ function makeOffer(product) {
 
     };
 
+
     addDoc(collection(db, "offers"), offerData)
 
         .then(function() {
+
             alert("Your offer has been sent to the seller!");
+
         })
 
         .catch(function(error) {
+
             console.log(error);
+
             alert("Unable to send offer.");
+
         });
 
 }
@@ -487,6 +872,7 @@ function requestExchange(product) {
         return;
     }
 
+
     const ownProducts = products.filter(function(item) {
 
         return typeof item.id === "string" &&
@@ -495,12 +881,15 @@ function requestExchange(product) {
 
     });
 
+
     if (ownProducts.length === 0) {
 
         alert("List a product first to request an exchange.");
+
         return;
 
     }
+
 
     const itemList = ownProducts.map(function(item, index) {
 
@@ -508,12 +897,15 @@ function requestExchange(product) {
 
     }).join("\n");
 
+
     const choice = Number(prompt(
         "Choose your product to exchange:\n\n" + itemList +
         "\n\nEnter the item number:"
     ));
 
+
     const offeredProduct = ownProducts[choice - 1];
+
 
     if (!Number.isInteger(choice) || !offeredProduct) {
 
@@ -522,10 +914,14 @@ function requestExchange(product) {
 
     }
 
+
     if (offeredProduct.id === product.id) {
+
         alert("You cannot exchange a product with itself.");
         return;
+
     }
+
 
     const exchangeData = {
 
@@ -544,15 +940,21 @@ function requestExchange(product) {
 
     };
 
+
     addDoc(collection(db, "exchanges"), exchangeData)
 
         .then(function() {
+
             alert("Your exchange request has been sent!");
+
         })
 
         .catch(function(error) {
+
             console.log(error);
+
             alert("Unable to send exchange request.");
+
         });
 
 }
@@ -620,33 +1022,44 @@ function respondToOffer(offer, decision) {
 
     const offerRef = doc(db, "offers", offer.id);
 
+
     function updateOffer() {
 
         return updateDoc(offerRef, {
+
             status: decision,
             respondedAt: serverTimestamp()
+
         });
 
     }
 
+
     let action;
+
 
     if (decision === "Accepted") {
 
         action = updateDoc(
             doc(db, "products", offer.productId),
             {
+
                 status: "Sold",
                 buyerId: offer.buyerId,
                 soldAt: serverTimestamp()
+
             }
+
         ).then(updateOffer);
 
-    } else {
+    }
+
+    else {
 
         action = updateOffer();
 
     }
+
 
     action
 
@@ -662,6 +1075,7 @@ function respondToOffer(offer, decision) {
         .catch(function(error) {
 
             console.log(error);
+
             alert("Unable to update offer. Check Firestore rules.");
 
         });
@@ -677,33 +1091,44 @@ function respondToExchange(exchange, decision) {
 
     const exchangeRef = doc(db, "exchanges", exchange.id);
 
+
     function updateExchange() {
 
         return updateDoc(exchangeRef, {
+
             status: decision,
             respondedAt: serverTimestamp()
+
         });
 
     }
 
+
     let action;
+
 
     if (decision === "Accepted") {
 
         action = updateDoc(
             doc(db, "products", exchange.targetProductId),
             {
+
                 status: "Exchanged",
                 buyerId: exchange.requesterId,
                 exchangedAt: serverTimestamp()
+
             }
+
         ).then(updateExchange);
 
-    } else {
+    }
+
+    else {
 
         action = updateExchange();
 
     }
+
 
     action
 
@@ -719,6 +1144,7 @@ function respondToExchange(exchange, decision) {
         .catch(function(error) {
 
             console.log(error);
+
             alert("Unable to update exchange. Check Firestore rules.");
 
         });
@@ -737,8 +1163,10 @@ function getList(snapshot) {
     snapshot.forEach(function(document) {
 
         list.push({
+
             id: document.id,
             ...document.data()
+
         });
 
     });
@@ -753,6 +1181,7 @@ function loadMySpace() {
     const user = auth.currentUser;
 
     if (!user) return;
+
 
     Promise.all([
 
@@ -805,23 +1234,35 @@ function loadMySpace() {
 
         const updates = [];
 
+
         sentExchanges.forEach(function(exchange) {
 
             if (exchange.status === "Accepted") {
 
                 const offeredItem = myItems.find(function(item) {
+
                     return item.id === exchange.offeredProductId;
+
                 });
+
 
                 if (offeredItem && offeredItem.status === "Available") {
 
                     updates.push(
+
                         updateDoc(
                             doc(db, "products", offeredItem.id),
-                            { status: "Exchanged" }
-                        ).then(function() {
+                            {
+                                status: "Exchanged"
+                            }
+                        )
+
+                        .then(function() {
+
                             offeredItem.status = "Exchanged";
+
                         })
+
                     );
 
                 }
@@ -875,6 +1316,7 @@ function renderMySpace(
     const incomingBox = document.getElementById("incomingRequests");
     const sentBox = document.getElementById("sentRequests");
 
+
     listingsBox.innerHTML = "";
     purchasesBox.innerHTML = "";
     incomingBox.innerHTML = "";
@@ -915,23 +1357,36 @@ function renderMySpace(
 
         const buttons = [];
 
+
         if (offer.status === "Pending") {
 
             buttons.push({
+
                 label: "Accept",
+
                 action: function() {
+
                     respondToOffer(offer, "Accepted");
+
                 }
+
             });
 
+
             buttons.push({
+
                 label: "Reject",
+
                 action: function() {
+
                     respondToOffer(offer, "Rejected");
+
                 }
+
             });
 
         }
+
 
         addDashboardCard(
             incomingBox,
@@ -950,23 +1405,36 @@ function renderMySpace(
 
         const buttons = [];
 
+
         if (exchange.status === "Pending") {
 
             buttons.push({
+
                 label: "Accept",
+
                 action: function() {
+
                     respondToExchange(exchange, "Accepted");
+
                 }
+
             });
 
+
             buttons.push({
+
                 label: "Reject",
+
                 action: function() {
+
                     respondToExchange(exchange, "Rejected");
+
                 }
+
             });
 
         }
+
 
         addDashboardCard(
             incomingBox,
@@ -1011,21 +1479,36 @@ function renderMySpace(
     // EMPTY MESSAGES
 
     if (myItems.length === 0) {
+
         listingsBox.textContent = "You have no listings yet.";
+
     }
+
 
     if (purchases.length === 0) {
+
         purchasesBox.textContent = "No purchases yet.";
+
     }
 
-    if (receivedOffers.length === 0 &&
-        receivedExchanges.length === 0) {
+
+    if (
+        receivedOffers.length === 0 &&
+        receivedExchanges.length === 0
+    ) {
+
         incomingBox.textContent = "No incoming requests.";
+
     }
 
-    if (sentOffers.length === 0 &&
-        sentExchanges.length === 0) {
+
+    if (
+        sentOffers.length === 0 &&
+        sentExchanges.length === 0
+    ) {
+
         sentBox.textContent = "No sent requests.";
+
     }
 
 }
@@ -1035,24 +1518,32 @@ function renderMySpace(
 // MY SPACE NAVIGATION
 // ======================================
 
-mySpaceBtn.addEventListener("click", function() {
+if (mySpaceBtn && marketBrowse && mySpaceSection) {
 
-    marketBrowse.hidden = true;
-    mySpaceSection.hidden = false;
+    mySpaceBtn.addEventListener("click", function() {
 
-    loadMySpace();
+        marketBrowse.hidden = true;
+        mySpaceSection.hidden = false;
 
-});
+        loadMySpace();
+
+    });
+
+}
 
 
-backToMarketBtn.addEventListener("click", function() {
+if (backToMarketBtn && marketBrowse && mySpaceSection) {
 
-    mySpaceSection.hidden = true;
-    marketBrowse.hidden = false;
+    backToMarketBtn.addEventListener("click", function() {
 
-    loadProducts();
+        mySpaceSection.hidden = true;
+        marketBrowse.hidden = false;
 
-});
+        loadProducts();
+
+    });
+
+}
 
 
 // ======================================
@@ -1063,15 +1554,28 @@ onAuthStateChanged(auth, function(user) {
 
     if (user) {
 
-        userName.textContent = "Welcome, " +
-            (user.displayName || user.email);
+        if (userName) {
 
-        marketplace.hidden = false;
-        loadingMessage.hidden = true;
+            userName.textContent = "Welcome, " +
+                (user.displayName || user.email);
+
+        }
+
+
+        if (marketplace) {
+            marketplace.hidden = false;
+        }
+
+        if (loadingMessage) {
+            loadingMessage.hidden = true;
+        }
+
 
         loadProducts();
 
-    } else {
+    }
+
+    else {
 
         window.location.replace("login.html");
 
@@ -1084,21 +1588,26 @@ onAuthStateChanged(auth, function(user) {
 // LOGOUT
 // ======================================
 
-logoutBtn.addEventListener("click", function() {
+if (logoutBtn) {
 
-    signOut(auth)
+    logoutBtn.addEventListener("click", function() {
 
-        .then(function() {
+        signOut(auth)
 
-            window.location.replace("login.html");
+            .then(function() {
 
-        })
+                window.location.replace("login.html");
 
-        .catch(function(error) {
+            })
 
-            console.log(error);
-            alert("Unable to logout. Please try again.");
+            .catch(function(error) {
 
-        });
+                console.log(error);
 
-});
+                alert("Unable to logout. Please try again.");
+
+            });
+
+    });
+
+}
