@@ -1,0 +1,126 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Join ReList</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body class="auth-page">
+
+    <header class="auth-navbar">
+
+        <a href="index.html">
+            <img src="logo/logo_2.png" alt="ReList Logo">
+        </a>
+
+        <a href="index.html" class="back-link">
+            ← Back to home
+        </a>
+
+    </header>
+
+
+    <main class="auth-layout">
+
+        <section class="auth-intro">
+
+            <p class="section-label">A NEW CHAPTER STARTS HERE</p>
+
+            <h1>
+                Make room<br>
+                for something<br>
+                <em>new.</em>
+            </h1>
+
+            <p>
+                Join your campus community.
+                Discover, exchange and pass things on.
+            </p>
+
+        </section>
+
+
+        <section class="auth-form-wrap">
+
+            <p class="section-label">JOIN THE COMMUNITY</p>
+
+            <h2>Create account</h2>
+
+            <p class="auth-subtitle">
+                A few details and you're in.
+            </p>
+
+
+            <form id="signupForm">
+
+                <label for="fullName">Full name</label>
+
+                <input
+                    type="text"
+                    id="fullName"
+                    placeholder="Your full name"
+                    required
+                >
+
+
+                <label for="signupEmail">Email address</label>
+
+                <input
+                    type="email"
+                    id="signupEmail"
+                    placeholder="you@example.com"
+                    required
+                >
+
+
+                <label for="signupPassword">Password</label>
+
+                <input
+                    type="password"
+                    id="signupPassword"
+                    placeholder="Create a password"
+                    minlength="6"
+                    required
+                >
+
+
+                <label for="confirmPassword">Confirm password</label>
+
+                <input
+                    type="password"
+                    id="confirmPassword"
+                    placeholder="Enter password again"
+                    minlength="6"
+                    required
+                >
+
+
+                <button type="submit" class="auth-submit">
+                    Create account →
+                </button>
+
+            </form>
+            <p id="formMessage" class="form-message"></p>
+
+            <p class="auth-switch">
+                Already have an account?
+                <a href="login.html">Sign in</a>
+            </p>
+
+        </section>
+
+    </main>
+
+
+    <footer class="auth-footer">
+        GOOD THINGS DESERVE A SECOND LIFE.
+    </footer>
+<script type="module" src="auth.js"></script>
+</body>
+</html>

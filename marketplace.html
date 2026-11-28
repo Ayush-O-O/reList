@@ -1,0 +1,356 @@
+
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Marketplace | ReList</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body class="marketplace-page">
+
+    <!-- NAVBAR -->
+
+    <header class="market-navbar">
+
+        <a href="index.html">
+            <img src="logo/logo_2.png" alt="ReList Logo">
+        </a>
+
+        <div class="market-nav-right">
+
+            <span id="userName">Welcome!</span>
+
+            <button id="mySpaceBtn" type="button">
+                My Space
+            </button>
+
+            <button id="logoutBtn" type="button">
+                Logout
+            </button>
+
+        </div>
+
+    </header>
+
+
+    <!-- LOADING MESSAGE -->
+
+    <div id="pageLoading">
+        Checking your ReList account...
+    </div>
+
+
+    <!-- MARKETPLACE CONTENT -->
+
+    <main id="marketplaceContent" hidden>
+
+
+        <!-- MARKETPLACE BROWSING SECTION -->
+
+        <div id="marketBrowse">
+
+
+            <!-- WELCOME SECTION -->
+
+            <section class="market-welcome">
+
+                <p class="section-label">
+                    YOUR CAMPUS MARKETPLACE
+                </p>
+
+                <h1>Welcome to ReList.</h1>
+
+                <p>
+                    Discover, buy, sell and exchange
+                    with your campus community.
+                </p>
+
+            </section>
+
+
+            <!-- ADD PRODUCT SECTION -->
+
+            <section class="list-product-section">
+
+                <div class="list-product-heading">
+
+                    <div>
+                        <p class="section-label">
+                            HAVE SOMETHING TO PASS ON?
+                        </p>
+
+                        <h2>Give it a new home.</h2>
+                    </div>
+
+                    <button type="button" id="showAddFormBtn">
+                        + List an Item
+                    </button>
+
+                </div>
+
+
+                <form id="addProductForm" hidden>
+
+                    <label for="productName">
+                        Product name
+                    </label>
+
+                    <input
+                        type="text"
+                        id="productName"
+                        placeholder="e.g. JBL Headphones"
+                        required
+                    >
+
+
+                    <label for="productDescription">
+                        Description
+                    </label>
+
+                    <textarea
+                        id="productDescription"
+                        placeholder="Describe your product..."
+                        rows="3"
+                        required
+                    ></textarea>
+
+
+                    <label for="productPrice">
+                        Price (₹)
+                    </label>
+
+                    <input
+                        type="number"
+                        id="productPrice"
+                        min="1"
+                        placeholder="Enter price"
+                        required
+                    >
+
+
+                    <label for="productCategory">
+                        Category
+                    </label>
+
+                    <select id="productCategory" required>
+
+                        <option value="">Choose category</option>
+                        <option value="Tech">Tech</option>
+                        <option value="Books">Books</option>
+                        <option value="Campus Gear">Campus Gear</option>
+                        <option value="Hostel Essentials">Hostel Essentials</option>
+                        <option value="Others">Others</option>
+
+                    </select>
+
+
+                    <label for="productCondition">
+                        Condition
+                    </label>
+
+                    <select id="productCondition" required>
+
+                        <option value="">Choose condition</option>
+                        <option value="New">New</option>
+                        <option value="Like New">Like New</option>
+                        <option value="Good">Good</option>
+                        <option value="Used">Used</option>
+
+                    </select>
+
+
+                    <button type="submit" class="auth-submit">
+                        Publish Listing →
+                    </button>
+
+                </form>
+
+                <p id="productMessage" class="form-message"></p>
+
+            </section>
+
+
+            <!-- MARKETPLACE DISCOVERY -->
+
+            <section class="marketplace-section">
+
+                <div class="market-heading">
+
+                    <div>
+                        <p class="section-label">
+                            THE CAMPUS EDITION · 01—08
+                        </p>
+
+                        <h1>Find your next thing.</h1>
+                    </div>
+
+                    <p class="market-note">
+                        Every exchange starts somewhere.
+                    </p>
+
+                </div>
+
+
+                <!-- CATEGORY FILTERS -->
+
+                <div class="market-controls">
+
+                    <div class="category-filters">
+
+                        <button
+                            class="category-btn active"
+                            data-category="All"
+                        >
+                            All
+                        </button>
+
+                        <button
+                            class="category-btn"
+                            data-category="Tech"
+                        >
+                            Tech
+                        </button>
+
+                        <button
+                            class="category-btn"
+                            data-category="Books"
+                        >
+                            Books
+                        </button>
+
+                        <button
+                            class="category-btn"
+                            data-category="Campus Gear"
+                        >
+                            Campus Gear
+                        </button>
+
+                        <button
+                            class="category-btn"
+                            data-category="Hostel Essentials"
+                        >
+                            Hostel Essentials
+                        </button>
+
+                    </div>
+
+
+                    <!-- SEARCH -->
+
+                    <div class="market-search">
+
+                        <input
+                            type="text"
+                            id="productSearch"
+                            placeholder="Search the campus shelf..."
+                        >
+
+                    </div>
+
+                </div>
+
+
+                <!-- PRODUCT GRID -->
+
+                <div
+                    class="product-grid"
+                    id="productGrid"
+                >
+
+                    <!-- JavaScript displays products here -->
+
+                </div>
+
+            </section>
+
+        </div>
+
+
+        <!-- MY SPACE DASHBOARD -->
+
+        <section id="mySpaceSection" hidden>
+
+            <div class="dashboard-heading">
+
+                <div>
+                    <p class="section-label">
+                        YOUR RELIST ACCOUNT
+                    </p>
+
+                    <h1>My Space.</h1>
+                </div>
+
+                <button type="button" id="backToMarketBtn">
+                    ← Back to Marketplace
+                </button>
+
+            </div>
+
+
+            <div class="dashboard-grid">
+
+
+                <!-- MY LISTINGS -->
+
+                <section class="dashboard-box">
+
+                    <h2>My Listings</h2>
+
+                    <div id="myListings"></div>
+
+                </section>
+
+
+                <!-- MY PURCHASES -->
+
+                <section class="dashboard-box">
+
+                    <h2>My Purchases</h2>
+
+                    <div id="myPurchases"></div>
+
+                </section>
+
+
+                <!-- INCOMING REQUESTS -->
+
+                <section class="dashboard-box">
+
+                    <h2>Incoming Requests</h2>
+
+                    <div id="incomingRequests"></div>
+
+                </section>
+
+
+                <!-- SENT REQUESTS -->
+
+                <section class="dashboard-box">
+
+                    <h2>Sent Requests</h2>
+
+                    <div id="sentRequests"></div>
+
+                </section>
+
+
+            </div>
+
+        </section>
+
+
+    </main>
+
+
+    <!-- JAVASCRIPT -->
+
+    <script type="module" src="marketplace.js"></script>
+
+</body>
+</html>
