@@ -1566,3 +1566,172 @@ main {
     color: #a6ad98;
     letter-spacing: 1px;
 }
+
+/* MY SPACE BUTTON */
+
+#mySpaceBtn {
+    padding: 12px 18px;
+    background: transparent;
+    border: 1px solid #454545;
+    color: #eeeeee;
+    cursor: pointer;
+    font-size: 13px;
+}
+
+#mySpaceBtn:hover {
+    background: #eeeeee;
+    color: #111111;
+}
+
+
+/* PRODUCT ACTION BUTTONS */
+
+.product-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    padding: 0 18px 18px;
+}
+
+.product-actions button {
+    flex: 1;
+    padding: 10px 8px;
+    border: 1px solid #555555;
+    background: transparent;
+    color: #eeeeee;
+    cursor: pointer;
+    font-size: 11px;
+}
+
+.product-actions .buy-btn {
+    background: #e8e6df;
+    color: #111111;
+    border: none;
+}
+
+.product-actions button:hover {
+    background: #a6ad98;
+    color: #111111;
+}
+
+
+/* MY SPACE DASHBOARD */
+
+#mySpaceSection {
+    padding: 65px 5%;
+}
+
+.dashboard-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 35px;
+    gap: 15px;
+}
+
+.dashboard-heading h1 {
+    font-family: Georgia, serif;
+    font-size: 45px;
+    font-weight: normal;
+}
+
+#backToMarketBtn {
+    padding: 12px 18px;
+    background: transparent;
+    border: 1px solid #555555;
+    color: white;
+    cursor: pointer;
+}
+
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+}
+
+.dashboard-box {
+    padding: 25px;
+    background: #101010;
+    border: 1px solid #333333;
+    min-width: 0;
+}
+
+.dashboard-box h2 {
+    font-family: Georgia, serif;
+    font-weight: normal;
+    font-size: 23px;
+    margin-bottom: 22px;
+}
+
+
+/* DASHBOARD ITEMS */
+
+.dashboard-item {
+    padding: 15px 0;
+    border-top: 1px solid #333333;
+}
+
+.dashboard-item h3 {
+    font-size: 14px;
+    font-weight: normal;
+    margin-bottom: 8px;
+}
+
+.dashboard-item p {
+    color: #999999;
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+.dashboard-status {
+    display: inline-block;
+    margin-top: 8px;
+    color: #a6ad98;
+    font-size: 11px;
+    text-transform: uppercase;
+}
+
+.request-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 12px;
+}
+
+.request-actions button {
+    padding: 9px 14px;
+    border: 1px solid #555555;
+    background: transparent;
+    color: white;
+    cursor: pointer;
+    font-size: 11px;
+}
+
+.request-actions .accept-btn {
+    background: #e8e6df;
+    color: #111111;
+    border: none;
+}
+
+.request-actions button:hover {
+    opacity: 0.8;
+}
+
+
+/* MOBILE */
+
+@media (max-width: 650px) {
+
+    .dashboard-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .dashboard-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .dashboard-heading h1 {
+        font-size: 36px;
+    }
+
+}
