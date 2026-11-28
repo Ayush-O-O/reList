@@ -1,4 +1,3 @@
-
 import { auth, db } from "./firebase.js";
 
 import {
@@ -12,12 +11,6 @@ import {
     setDoc,
     serverTimestamp
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
-
-
-// CHECK FIREBASE CONNECTION
-
-console.log("Firebase auth.js loaded!");
-console.log("Firebase connected:", !!auth);
 
 
 // DISPLAY MESSAGE FUNCTION
@@ -37,9 +30,6 @@ function showMessage(message, type) {
 // ======================================
 
 const signupForm = document.getElementById("signupForm");
-
-console.log("Signup form found:", !!signupForm);
-
 
 if (signupForm) {
 
