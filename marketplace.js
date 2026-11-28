@@ -1,4 +1,3 @@
-
 import { auth, db } from "./firebase.js";
 
 import {
@@ -41,46 +40,7 @@ const marketBrowse = document.getElementById("marketBrowse");
 const mySpaceSection = document.getElementById("mySpaceSection");
 
 
-// ======================================
-// SAMPLE PRODUCTS
-// ======================================
-
-const demoProducts = [
-    {
-        id: 1,
-        name: "JBL Wireless Headphones",
-        category: "Tech",
-        price: 3200,
-        condition: "Good",
-        seller: "Riya Sharma"
-    },
-    {
-        id: 2,
-        name: "Engineering Mathematics",
-        category: "Books",
-        price: 450,
-        condition: "Like New",
-        seller: "Kabir"
-    },
-    {
-        id: 3,
-        name: "Campus Backpack",
-        category: "Campus Gear",
-        price: 800,
-        condition: "Good",
-        seller: "Aarav"
-    },
-    {
-        id: 4,
-        name: "Study Table Lamp",
-        category: "Hostel Essentials",
-        price: 350,
-        condition: "Like New",
-        seller: "Meera"
-    }
-];
-
-let products = [...demoProducts];
+let products = [];
 let selectedCategory = "All";
 
 
@@ -235,7 +195,7 @@ function loadProducts() {
 
             });
 
-            products = [...savedProducts, ...demoProducts];
+            products = savedProducts;
 
             filterProducts();
 
@@ -245,7 +205,7 @@ function loadProducts() {
 
             console.log("Product loading error:", error);
 
-            products = [...demoProducts];
+            products = [];
             filterProducts();
 
         });
