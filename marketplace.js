@@ -13,9 +13,9 @@ import {
 
 import {
     onAuthStateChanged,
-    signOut
+    signOut,
+    reload
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-
 
 // ======================================
 // HTML ELEMENTS
@@ -1550,9 +1550,42 @@ if (backToMarketBtn && marketBrowse && mySpaceSection) {
 // CHECK LOGIN STATUS
 // ======================================
 
-onAuthStateChanged(auth, function(user) {
+// ======================================
+// CHECK LOGIN AND EMAIL VERIFICATION
+// ======================================
 
-    if (user) {
+onAuthStateChanged(auth, async function(user) {
+
+    if (!user) {
+
+        window.location.replace("login.html");
+        return;
+
+    }
+
+    try {
+
+        // Get the latest user information from Firebase.
+        await reload(user);
+
+        // Block users who have not verified their email.
+
+        if (!user.emailVerified) {
+
+            alert("Please verify your email before accessing ReList.");
+
+            await signOut(auth);
+
+            window.location.replace("login.html");
+            return;
+
+        }
+
+        // Refresh authentication token with verified email status.
+        await user.getIdToken(true);
+
+
+        // VERIFIED USER - ALLOW MARKETPLACE ACCESS
 
         if (userName) {
 
@@ -1560,7 +1593,6 @@ onAuthStateChanged(auth, function(user) {
                 (user.displayName || user.email);
 
         }
-
 
         if (marketplace) {
             marketplace.hidden = false;
@@ -1570,21 +1602,21 @@ onAuthStateChanged(auth, function(user) {
             loadingMessage.hidden = true;
         }
 
-
         loadProducts();
 
     }
 
-    else {
+    catch (error) {
+
+        console.log("Authentication check failed:", error);
+
+        await signOut(auth);
 
         window.location.replace("login.html");
 
     }
 
-});
-
-
-// ======================================
+});// ======================================
 // LOGOUT
 // ======================================
 
